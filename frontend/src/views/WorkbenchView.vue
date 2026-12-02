@@ -90,6 +90,13 @@
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
       <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
     </footer>
+
+    <RainContinuationPanel
+      v-if="meta.key === 'emergency' || meta.key === 'runway'"
+      :module-key="meta.key"
+      :rows="rows"
+      @changed="reload"
+    />
   </section>
 </template>
 
@@ -104,6 +111,7 @@ import {
   runAction as applyAction,
 } from '@/api/backend-service'
 import type { EntryRow } from '@/data/types'
+import RainContinuationPanel from '@/views/RainContinuationPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)

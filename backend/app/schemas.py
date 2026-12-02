@@ -29,3 +29,24 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class ContinuationStartPayload(BaseModel):
+    """切换上报同时兼容 ``{"values": {...}}`` 与平铺字段两种写法。"""
+
+    values: dict[str, Any] = Field(default_factory=dict)
+    model_config = {"extra": "allow"}
+
+
+class ContinuationActionPayload(BaseModel):
+    """彩排接续单上的现场动作；操作人必填，其余按动作取用。"""
+
+    action: str
+    operator: str = ""
+    seq: int | None = None
+    segment: str | None = None
+    people: str | list[str] | None = None
+    note: str | None = None
+    owner: str | None = None
+    at: str | None = None
+    model_config = {"extra": "allow"}

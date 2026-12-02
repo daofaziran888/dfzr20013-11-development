@@ -1,6 +1,13 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type {
+  ActionResult,
+  ContinuationPage,
+  ContinuationSheet,
+  EntryRow,
+  OverviewResult,
+  PageResult,
+} from '@/data/types'
 
 export { moduleMeta }
 
@@ -66,5 +73,54 @@ export async function downloadEntries(
 export async function loadOverview(): Promise<OverviewResult> {
   const response = await request('/api/overview')
   if (!response.ok) throw new Error('运营概览读取失败')
+  return await response.json()
+}
+
+export async function listContinuations(params: {
+  active?: boolean
+  emergencyId?: number
+  size?: number
+} = {}): Promise<ContinuationPage> {
+  const query = new URLSearchParams()
+  if (params.active !== undefined) query.set('active', String(params.active))
+  if (params.emergencyId !== undefined) query.set('emergency_id', String(params.emergencyId))
+  query.set('size', String(params.size ?? 100))
+  const response = await request(`/api/continuation?${query}`)
+  if (!response.ok) throw new Error('彩排接续单读取失败')
+  return await response.json()
+}
+
+export async function startContinuation(values: Record<string, unknown>): Promise<ActionResult> {
+  const response = await request('/api/continuation', {
+    method: 'POST',
+    body: JSON.stringify({ values }),
+  })
+  return await response.json()
+}
+
+export async function markOriginalDone(values: Record<string, unknown>): Promise<ActionResult> {
+  const response = await request('/api/continuation/progress', {
+    method: 'POST',
+    body: JSON.stringify({ values }),
+  })
+  return await response.json()
+}
+
+export async function runContinuationAction(
+  id: number,
+  action: string,
+  payload: {
+    operator?: string
+    seq?: number | null
+    segment?: string
+    people?: string | string[]
+    note?: string
+    owner?: string
+  } = {},
+): Promise<ActionResult> {
+  const response = await request(`/api/continuation/${id}/actions`, {
+    method: 'POST',
+    body: JSON.stringify({ action, ...payload }),
+  })
   return await response.json()
 }
